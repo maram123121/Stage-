@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Système IoT Industrial</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Courier+Prime:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* SFM Technologies Brand Colors */
+            --primary: #004080;
+            --primary-light: #0066cc;
+            --secondary: #e67e22;
+            --secondary-light: #f39c12;
+            --dark-bg: #121754f4; /* Change background to blue */
+            --card-bg: #ecfbfc; /* New color for blocks */
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+            --text-light: #2c3e50;
+            --text-muted: #080600;
+            --border: #f9fafb;
+            --info: #3498db;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(59, 130, 246, 0.03) 2px, rgba(59, 130, 246, 0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(59, 130, 246, 0.03) 2px, rgba(59, 130, 246, 0.03) 4px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        /* Page visibility */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Login Page */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 50px 40px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .sfm-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        .project-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .login-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 20px;
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            background: var(--dark-bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 16px;
+            font-family: 'Courier Prime', monospace;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        
+        .btn:hover {
+            background: var(--primary-light);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header-left h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        
+        .header-left p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 2px solid var(--success);
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px var(--success);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+        
+        .btn-logout {
+            padding: 12px 24px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid var(--danger);
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-logout:hover {
+            background: var(--danger);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+        
+        /* Date and Time Display */
+        .datetime-display {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .datetime-item {
+            text-align: center;
+        }
+        
+        .datetime-label {
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .datetime-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+        }
+        
+        .nav-tab {
+            padding: 16px 12px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 64, 128, 0.3);
+        }
+        
+        /* Flowmeter Grid - 10 flowmeters with temperature */
+        .flowmeters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .flowmeter-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .flowmeter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--secondary), var(--primary));
+        }
+        
+        .flowmeter-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(59, 130, 246, 0.2);
+            border-color: var(--accent);
+        }
+        
+        .flowmeter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .flowmeter-name {
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .flowmeter-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 12px var(--success);
+            animation: pulse 2s infinite;
+        }
+        
+        .flowmeter-readings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .reading-item {
+            background: var(--dark-bg);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .reading-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        
+        .reading-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .reading-unit {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        
+        .flowmeter-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--dark-bg);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .flowmeter-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        /* Commands Page - Enhanced */
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .command-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .command-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(59, 130, 246, 0.2);
+        }
+        
+        .command-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 64, 128, 0.3);
+        }
+        
+        .command-card:hover .command-icon {
+            transform: scale(1.15) rotate(10deg);
+        }
+        
+        .command-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .command-desc {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .btn-command {
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            color: var(--accent);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-command:hover {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-command.danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        
+        .btn-command.danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-command.success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .btn-command.success:hover {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-command.warning {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+        
+        .btn-command.warning:hover {
+            background: var(--warning);
+            color: white;
+        }
+        
+        /* Controls Page */
+        .controls-section {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .control-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--dark-bg);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .control-item:hover {
+            background: rgba(59, 130, 246, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .control-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .control-info p {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 65px;
+            height: 32px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border);
+            transition: 0.4s;
+            border-radius: 32px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(33px);
+        }
+        
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .slider-input {
+            flex: 1;
+            appearance: none;
+            -webkit-appearance: none;
+            height: 8px;
+            background: var(--dark-bg);
+            border-radius: 5px;
+            outline: none;
+            border: 1px solid var(--border);
+        }
+        
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            background: var(--secondary);
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .slider-input::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            background: var(--secondary);
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+        }
+        
+        .slider-value {
+            min-width: 80px;
+            text-align: right;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            color: var(--accent);
+            font-size: 16px;
+        }
+        
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .config-item {
+            background: var(--dark-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .config-item label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .config-item input,
+        .config-item select {
+            width: 100%;
+            padding: 12px;
+            background: var(--dark-bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 15px;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .config-item input:focus,
+        .config-item select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Programming Page */
+        .programming-section {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .code-editor {
+            background: #1e1e1e;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier Prime', monospace;
+            color: #d4d4d4;
+            min-height: 300px;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        .code-line {
+            margin-bottom: 4px;
+        }
+        
+        .code-comment {
+            color: #6a9955;
+        }
+        
+        .code-keyword {
+            color: #569cd6;
+        }
+        
+        .code-function {
+            color: #dcdcaa;
+        }
+        
+        .code-string {
+            color: #ce9178;
+        }
+        
+        .code-number {
+            color: #ecf1ea;
+        }
+        
+        .programming-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-code {
+            padding: 12px 24px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-code:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 64, 128, 0.4);
+        }
+        
+        .btn-code.secondary {
+            background: var(--secondary);
+        }
+        
+        .btn-code.secondary:hover {
+            background: var(--secondary-light);
+        }
+        
+        /* History Page */
+        .history-filters {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .history-table {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            background: var(--dark-bg);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        
+        tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-normal {
+            background: rgba(39, 174, 96, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        
+        .status-warning {
+            background: rgba(241, 196, 15, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+        
+        .status-alert {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+        
+        .chart-container {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .chart-placeholder {
+            height: 300px;
+            background: var(--dark-bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 18px;
+            border: 2px dashed var(--border);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-tabs {
+                grid-template-columns: 1fr;
+            }
+            
+            .flowmeters-grid,
+            .commands-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .datetime-display {
+                grid-template-columns: 1fr;
+            }
+            
+            .sfm-logo {
+                font-size: 32px;
+            }
+            
+            .header-left h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Page -->
+        <div id="loginPage" class="page active">
+            <div class="login-container">
+                <div class="login-box">
+                    <div class="login-header">
+                        <div class="sfm-logo"></div>
+                        
+                        <h1>Bienvenue</h1>
+                        
+                    </div>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label>Nom d'utilisateur</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">👤</span>
+                                <input type="text" id="username" placeholder="admin" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Mot de passe</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔒</span>
+                                <input type="password" id="password" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Se Connecter</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Pages -->
+        <div id="dashboardPages" class="page">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="header-left">
+                    
+                    <p>Système de Supervision Industrielle - RS-485 Modbus RTU & MQTT</p>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        <span>Système Actif</span>
+                    </div>
+                    <button class="btn-logout" onclick="logout()">⚡ Déconnexion</button>
+                </div>
+            </div>
+
+            <!-- Date and Time Display -->
+            <div class="datetime-display">
+                <div class="datetime-item">
+                    <div class="datetime-label">📅 Date</div>
+                    <div class="datetime-value" id="currentDate">--/--/----</div>
+                </div>
+                <div class="datetime-item">
+                    <div class="datetime-label">🕐 Heure</div>
+                    <div class="datetime-value" id="currentTime">--:--:--</div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showDashboardPage('monitoring')">💧 Débitmètres</button>
+                <button class="nav-tab" onclick="showDashboardPage('commands')">⚡ Commandes</button>
+                <button class="nav-tab" onclick="showDashboardPage('controls')">⚙️ Contrôles</button>
+                <button class="nav-tab" onclick="showDashboardPage('programming')">💻 Programmation</button>
+                <button class="nav-tab" onclick="showDashboardPage('history')">📊 Historique</button>
+            </div>
+
+            <!-- Monitoring Page - 10 Flowmeters -->
+            <div id="monitoringPage" class="dashboard-page active">
+                <div class="flowmeters-grid" id="flowmetersGrid">
+                    <!-- Flowmeter cards will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Commands Page -->
+            <div id="commandsPage" class="dashboard-page" style="display: none;">
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-icon">▶️</div>
+                        <h3 class="command-title">Démarrer</h3>
+                        <p class="command-desc">Démarrer l'acquisition de données</p>
+                        <button class="btn-command success" onclick="executeCommand('start')">Démarrer</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">⏸️</div>
+                        <h3 class="command-title">Pause</h3>
+                        <p class="command-desc">Mettre en pause l'acquisition</p>
+                        <button class="btn-command warning" onclick="executeCommand('pause')">Pause</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">⏹️</div>
+                        <h3 class="command-title">Arrêter</h3>
+                        <p class="command-desc">Arrêt complet du système</p>
+                        <button class="btn-command danger" onclick="executeCommand('stop')">Arrêter</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">🔄</div>
+                        <h3 class="command-title">Reset ESP32</h3>
+                        <p class="command-desc">Redémarrage microcontrôleur</p>
+                        <button class="btn-command" onclick="executeCommand('reset')">Reset</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">🔧</div>
+                        <h3 class="command-title">Calibration</h3>
+                        <p class="command-desc">Calibrer tous les capteurs</p>
+                        <button class="btn-command" onclick="executeCommand('calibrate')">Calibrer</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">💾</div>
+                        <h3 class="command-title">Sauvegarde</h3>
+                        <p class="command-desc">Enregistrer la configuration</p>
+                        <button class="btn-command success" onclick="executeCommand('save')">Sauvegarder</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">📡</div>
+                        <h3 class="command-title">Test RS485</h3>
+                        <p class="command-desc">Tester communication bus</p>
+                        <button class="btn-command" onclick="executeCommand('testRS485')">Tester</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">📊</div>
+                        <h3 class="command-title">Export Données</h3>
+                        <p class="command-desc">Exporter historique CSV</p>
+                        <button class="btn-command" onclick="executeCommand('export')">Exporter</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">🔔</div>
+                        <h3 class="command-title">Test Alarmes</h3>
+                        <p class="command-desc">Vérifier système d'alertes</p>
+                        <button class="btn-command warning" onclick="executeCommand('testAlarm')">Test Alarme</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">🌡️</div>
+                        <h3 class="command-title">Scan Capteurs</h3>
+                        <p class="command-desc">Détection auto capteurs</p>
+                        <button class="btn-command" onclick="executeCommand('scan')">Scanner</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">🔐</div>
+                        <h3 class="command-title">Backup Config</h3>
+                        <p class="command-desc">Sauvegarde automatique</p>
+                        <button class="btn-command success" onclick="executeCommand('backup')">Backup</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">⚠️</div>
+                        <h3 class="command-title">Mode Maintenance</h3>
+                        <p class="command-desc">Activer mode maintenance</p>
+                        <button class="btn-command warning" onclick="executeCommand('maintenance')">Maintenance</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">📈</div>
+                        <h3 class="command-title">Rapport</h3>
+                        <p class="command-desc">Générer rapport détaillé</p>
+                        <button class="btn-command" onclick="executeCommand('report')">Générer</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">🔍</div>
+                        <h3 class="command-title">Diagnostic</h3>
+                        <p class="command-desc">Analyse système complète</p>
+                        <button class="btn-command" onclick="executeCommand('diagnostic')">Diagnostic</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">🔋</div>
+                        <h3 class="command-title">État Batterie</h3>
+                        <p class="command-desc">Vérifier alimentation</p>
+                        <button class="btn-command" onclick="executeCommand('battery')">Vérifier</button>
+                    </div>
+
+                    <div class="command-card">
+                        <div class="command-icon">📶</div>
+                        <h3 class="command-title">Signal WiFi</h3>
+                        <p class="command-desc">Test qualité réseau</p>
+                        <button class="btn-command" onclick="executeCommand('wifi')">Test WiFi</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Page -->
+            <div id="controlsPage" class="dashboard-page" style="display: none;">
+                <!-- RS-485 Configuration -->
+                <div class="controls-section">
+                    <h3 class="section-title">⚡ Configuration RS-485 Modbus RTU</h3>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Communication Modbus RTU</h4>
+                            <p>Activer/Désactiver la communication RS-485</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Vitesse de Transmission (Baudrate)</h4>
+                            <p>Configuration vitesse bus RS-485</p>
+                        </div>
+                        <div class="slider-control">
+                            <input type="range" class="slider-input" min="9600" max="115200" step="9600" value="9600" id="baudrateSlider">
+                            <span class="slider-value"><span id="baudrateValue">9600</span> bps</span>
+                        </div>
+                    </div>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label>Adresse Modbus</label>
+                            <input type="number" value="1" min="1" max="247">
+                        </div>
+                        <div class="config-item">
+                            <label>Timeout (ms)</label>
+                            <input type="number" value="1000" min="100" max="5000" step="100">
+                        </div>
+                        <div class="config-item">
+                            <label>Bits de Données</label>
+                            <select>
+                                <option value="8" selected>8 bits</option>
+                                <option value="7">7 bits</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Parité</label>
+                            <select>
+                                <option value="none" selected>Aucune</option>
+                                <option value="even">Paire</option>
+                                <option value="odd">Impaire</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Bits d'Arrêt</label>
+                            <select>
+                                <option value="1" selected>1 bit</option>
+                                <option value="2">2 bits</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Résistances Terminaison</label>
+                            <select>
+                                <option value="120">120Ω (Standard)</option>
+                                <option value="100">100Ω</option>
+                                <option value="off">Désactivé</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MQTT Broker Configuration -->
+                <div class="controls-section">
+                    <h3 class="section-title">📡 Courtier MQTT</h3>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Connexion MQTT</h4>
+                            <p>Activer/Désactiver broker MQTT</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="mqttEnabled">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label>Protocole</label>
+                            <select id="mqttProtocol">
+                                <option value="mqtt" selected>MQTT (1883)</option>
+                                <option value="mqtts">MQTTS (8883)</option>
+                                <option value="ws">WebSocket (9001)</option>
+                                <option value="wss">WSS (9002)</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Hôte (Broker)</label>
+                            <input type="text" id="mqttHost" value="broker.hivemq.com" placeholder="mqtt.example.com">
+                        </div>
+                        <div class="config-item">
+                            <label>Port</label>
+                            <input type="number" id="mqttPort" value="1883" min="1" max="65535">
+                        </div>
+                        <div class="config-item">
+                            <label>Préfixe du Topic</label>
+                            <input type="text" id="mqttTopicPrefix" value="sfm/iot" placeholder="sfm/iot">
+                        </div>
+                        <div class="config-item">
+                            <label>Client ID</label>
+                            <input type="text" id="mqttClientId" value="SFM_ESP32_001" placeholder="Client ID">
+                        </div>
+                        <div class="config-item">
+                            <label>Quality of Service (QoS)</label>
+                            <select id="mqttQos">
+                                <option value="0">QoS 0 - Au plus une fois</option>
+                                <option value="1" selected>QoS 1 - Au moins une fois</option>
+                                <option value="2">QoS 2 - Exactement une fois</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Nom d'utilisateur</label>
+                            <input type="text" id="mqttUsername" placeholder="Username (optionnel)">
+                        </div>
+                        <div class="config-item">
+                            <label>Mot de passe</label>
+                            <input type="password" id="mqttPassword" placeholder="Password (optionnel)">
+                        </div>
+                        <div class="config-item">
+                            <label>Keep Alive (s)</label>
+                            <input type="number" id="mqttKeepAlive" value="60" min="10" max="300">
+                        </div>
+                        <div class="config-item">
+                            <label>Reconnexion Auto</label>
+                            <select>
+                                <option value="enabled" selected>Activée</option>
+                                <option value="disabled">Désactivée</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sensor Configuration -->
+                <div class="controls-section">
+                    <h3 class="section-title">🌡️ Configuration Capteurs</h3>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Auto-Refresh</h4>
+                            <p>Actualisation automatique des données</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="autoRefresh">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Intervalle de Rafraîchissement</h4>
+                            <p>Fréquence de mise à jour des données</p>
+                        </div>
+                        <div class="slider-control">
+                            <input type="range" class="slider-input" min="1" max="60" value="5" id="refreshSlider">
+                            <span class="slider-value"><span id="refreshValue">5</span> s</span>
+                        </div>
+                    </div>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label>Unité Débit</label>
+                            <select>
+                                <option>L/min</option>
+                                <option>m³/h</option>
+                                <option>GPM</option>
+                                <option>CFM</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Unité Température</label>
+                            <select>
+                                <option selected>°C (Celsius)</option>
+                                <option>°F (Fahrenheit)</option>
+                                <option>K (Kelvin)</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Précision Mesure</label>
+                            <select>
+                                <option value="0">0 décimale</option>
+                                <option value="1">1 décimale</option>
+                                <option value="2" selected>2 décimales</option>
+                                <option value="3">3 décimales</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Mode Filtrage</label>
+                            <select>
+                                <option value="none">Aucun</option>
+                                <option value="average" selected>Moyenne mobile</option>
+                                <option value="median">Médiane</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert Settings -->
+                <div class="controls-section">
+                    <h3 class="section-title">🔔 Alertes et Notifications</h3>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Alertes Sonores</h4>
+                            <p>Notifications audio en cas d'anomalie</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Notifications Email</h4>
+                            <p>Envoi emails événements critiques</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Notifications SMS</h4>
+                            <p>Envoi SMS pour urgences</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label>Seuil Débit Bas (%)</label>
+                            <input type="number" value="20" min="0" max="100">
+                        </div>
+                        <div class="config-item">
+                            <label>Seuil Débit Haut (%)</label>
+                            <input type="number" value="80" min="0" max="100">
+                        </div>
+                        <div class="config-item">
+                            <label>Température Max (°C)</label>
+                            <input type="number" value="80" min="0" max="150">
+                        </div>
+                        <div class="config-item">
+                            <label>Délai Alarme (s)</label>
+                            <input type="number" value="10" min="1" max="120">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Settings -->
+                <div class="controls-section">
+                    <h3 class="section-title">🖥️ Paramètres Système</h3>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Mode Debug ESP32</h4>
+                            <p>Afficher logs détaillés du système</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Logs Console Série</h4>
+                            <p>Activer sortie console UART</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Sauvegarde Automatique</h4>
+                            <p>Backup périodique configuration</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-item">
+                        <div class="control-info">
+                            <h4>Watchdog Timer</h4>
+                            <p>Reset auto si système freeze</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label>Mode Connexion</label>
+                            <select>
+                                <option>Wi-Fi uniquement</option>
+                                <option>UART uniquement</option>
+                                <option selected>Wi-Fi + UART</option>
+                                <option>Mode Autonome</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Niveau Log</label>
+                            <select>
+                                <option>ERROR</option>
+                                <option>WARNING</option>
+                                <option selected>INFO</option>
+                                <option>DEBUG</option>
+                                <option>VERBOSE</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Stockage Données</label>
+                            <select>
+                                <option selected>Mémoire Flash</option>
+                                <option>Carte SD</option>
+                                <option>Cloud MQTT</option>
+                                <option>Flash + Cloud</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Intervalle Backup (h)</label>
+                            <input type="number" value="24" min="1" max="168">
+                        </div>
+                        <div class="config-item">
+                            <label>Fuseau Horaire</label>
+                            <select>
+                                <option value="utc">UTC+0</option>
+                                <option value="cet" selected>CET (UTC+1)</option>
+                                <option value="eet">EET (UTC+2)</option>
+                                <option value="est">EST (UTC-5)</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Format Date</label>
+                            <select>
+                                <option value="dmy" selected>DD/MM/YYYY</option>
+                                <option value="mdy">MM/DD/YYYY</option>
+                                <option value="ymd">YYYY-MM-DD</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Programming Page -->
+            <div id="programmingPage" class="dashboard-page" style="display: none;">
+                <div class="programming-section">
+                    <h3 class="section-title">💻 Éditeur de Code ESP32</h3>
+                    <div class="code-editor" id="codeEditor" contenteditable="true">
+<span class="code-comment">// Configuration débitmètres SFM IoT System</span>
+<span class="code-comment">// ESP32 - RS485 Modbus RTU + MQTT</span>
+
+<span class="code-keyword">#include</span> <span class="code-string">&lt;ModbusRTU.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;PubSubClient.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;WiFi.h&gt;</span>
+
+<span class="code-comment">// Configuration WiFi</span>
+<span class="code-keyword">const char*</span> ssid = <span class="code-string">"SFM-Industrial"</span>;
+<span class="code-keyword">const char*</span> password = <span class="code-string">"your_password"</span>;
+
+<span class="code-comment">// Configuration MQTT</span>
+<span class="code-keyword">const char*</span> mqtt_server = <span class="code-string">"broker.hivemq.com"</span>;
+<span class="code-keyword">const int</span> mqtt_port = <span class="code-number">1883</span>;
+<span class="code-keyword">const char*</span> mqtt_topic = <span class="code-string">"sfm/iot/flowmeters"</span>;
+
+<span class="code-comment">// Configuration RS485</span>
+<span class="code-keyword">#define</span> RS485_RX <span class="code-number">16</span>
+<span class="code-keyword">#define</span> RS485_TX <span class="code-number">17</span>
+<span class="code-keyword">#define</span> RS485_DE <span class="code-number">4</span>
+
+ModbusRTU modbus;
+WiFiClient wifiClient;
+PubSubClient mqttClient(wifiClient);
+
+<span class="code-keyword">void</span> <span class="code-function">setup</span>() {
+  Serial.<span class="code-function">begin</span>(<span class="code-number">115200</span>);
+  
+  <span class="code-comment">// Initialiser WiFi</span>
+  WiFi.<span class="code-function">begin</span>(ssid, password);
+  <span class="code-keyword">while</span> (WiFi.<span class="code-function">status</span>() != WL_CONNECTED) {
+    <span class="code-function">delay</span>(<span class="code-number">500</span>);
+    Serial.<span class="code-function">print</span>(<span class="code-string">"."</span>);
+  }
+  
+  <span class="code-comment">// Initialiser MQTT</span>
+  mqttClient.<span class="code-function">setServer</span>(mqtt_server, mqtt_port);
+  
+  <span class="code-comment">// Initialiser RS485</span>
+  Serial2.<span class="code-function">begin</span>(<span class="code-number">9600</span>, SERIAL_8N1, RS485_RX, RS485_TX);
+  modbus.<span class="code-function">begin</span>(&Serial2, RS485_DE);
+}
+
+<span class="code-keyword">void</span> <span class="code-function">loop</span>() {
+  <span class="code-comment">// Lire données débitmètres</span>
+  <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">1</span>; i &lt;= <span class="code-number">10</span>; i++) {
+    <span class="code-keyword">float</span> flow = <span class="code-function">readFlowmeter</span>(i);
+    <span class="code-keyword">float</span> temp = <span class="code-function">readTemperature</span>(i);
+    <span class="code-function">publishData</span>(i, flow, temp);
+  }
+  <span class="code-function">delay</span>(<span class="code-number">5000</span>);
+}
+                    </div>
+                    <div class="programming-controls">
+                        <button class="btn-code" onclick="compileCode()">🔨 Compiler</button>
+                        <button class="btn-code secondary" onclick="uploadCode()">📤 Téléverser</button>
+                        <button class="btn-code" onclick="saveCode()">💾 Sauvegarder</button>
+                        <button class="btn-code" onclick="loadCode()">📂 Charger</button>
+                        <button class="btn-code secondary" onclick="formatCode()">✨ Formater</button>
+                        <button class="btn-code" onclick="clearCode()">🗑️ Effacer</button>
+                    </div>
+                </div>
+
+                <!-- Library Management -->
+                <div class="programming-section">
+                    <h3 class="section-title">📚 Gestion Bibliothèques</h3>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label>Bibliothèque ModbusRTU</label>
+                            <select>
+                                <option selected>v2.3.1 (Installée)</option>
+                                <option>v2.2.0</option>
+                                <option>v2.1.5</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Bibliothèque PubSubClient</label>
+                            <select>
+                                <option selected>v2.8.0 (Installée)</option>
+                                <option>v2.7.0</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Bibliothèque WiFi</label>
+                            <select>
+                                <option selected>v1.2.7 (Installée)</option>
+                                <option>v1.2.6</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Bibliothèque ArduinoJson</label>
+                            <select>
+                                <option>Non installée</option>
+                                <option selected>v6.21.3 (Installée)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn-code">🔄 Mettre à jour toutes</button>
+                        <button class="btn-code secondary">➕ Installer nouvelle</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Page -->
+            <div id="historyPage" class="dashboard-page" style="display: none;">
+                <!-- Filters -->
+                <div class="history-filters">
+                    <h3 class="section-title">🔍 Filtres</h3>
+                    <div class="filter-row">
+                        <div class="config-item">
+                            <label>Date Début</label>
+                            <input type="date" id="dateStart">
+                        </div>
+                        <div class="config-item">
+                            <label>Date Fin</label>
+                            <input type="date" id="dateEnd">
+                        </div>
+                        <div class="config-item">
+                            <label>Débitmètre</label>
+                            <select id="flowmeterFilter">
+                                <option value="all">Tous</option>
+                                <option value="1">Débitmètre 1</option>
+                                <option value="2">Débitmètre 2</option>
+                                <option value="3">Débitmètre 3</option>
+                                <option value="4">Débitmètre 4</option>
+                                <option value="5">Débitmètre 5</option>
+                                <option value="6">Débitmètre 6</option>
+                                <option value="7">Débitmètre 7</option>
+                                <option value="8">Débitmètre 8</option>
+                                <option value="9">Débitmètre 9</option>
+                                <option value="10">Débitmètre 10</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label>Type Événement</label>
+                            <select>
+                                <option value="all">Tous</option>
+                                <option value="normal">Normal</option>
+                                <option value="warning">Avertissement</option>
+                                <option value="alert">Alerte</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn-code" onclick="applyFilters()">🔍 Appliquer Filtres</button>
+                        <button class="btn-code secondary" onclick="exportHistory()">📊 Exporter CSV</button>
+                        <button class="btn-code secondary" onclick="clearHistory()">🗑️ Effacer Historique</button>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-container">
+                    <h3 class="section-title">📈 Graphique Évolution</h3>
+                    <div class="chart-placeholder">
+                        📊 Graphique des données - Intégration Chart.js
+                    </div>
+                </div>
+
+                <!-- History Table -->
+                <div class="history-table">
+                    <div class="table-header">
+                        📋 Historique des Événements
+                    </div>
+                    <table id="historyTableData">
+                        <thead>
+                            <tr>
+                                <th>Date/Heure</th>
+                                <th>Débitmètre</th>
+                                <th>Débit (L/min)</th>
+                                <th>Température (°C)</th>
+                                <th>Statut</th>
+                                <th>Événement</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const config = {
+            username: 'admin',
+            password: 'admin123',
+            flowmeterCount: 10
+        };
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === config.username && password === config.password) {
+                document.getElementById('loginPage').classList.remove('active');
+                document.getElementById('dashboardPages').classList.add('active');
+                initDashboard();
+            } else {
+                alert('❌ Identifiants incorrects !');
+            }
+        });
+
+        // Logout
+        function logout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                document.getElementById('dashboardPages').classList.remove('active');
+                document.getElementById('loginPage').classList.add('active');
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            }
+        }
+
+        // Initialize Dashboard
+        function initDashboard() {
+            updateDateTime();
+            generateFlowmeters();
+            generateHistoryData();
+            setInterval(updateDateTime, 1000);
+            setInterval(updateFlowmeters, 5000);
+            
+            // Slider updates
+            document.getElementById('baudrateSlider').addEventListener('input', function(e) {
+                document.getElementById('baudrateValue').textContent = e.target.value;
+            });
+            
+            document.getElementById('refreshSlider').addEventListener('input', function(e) {
+                document.getElementById('refreshValue').textContent = e.target.value;
+            });
+        }
+
+        // Update Date and Time
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format date
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            document.getElementById('currentDate').textContent = `${day}/${month}/${year}`;
+            
+            // Format time
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('currentTime').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // Generate 10 Flowmeters
+        function generateFlowmeters() {
+            const grid = document.getElementById('flowmetersGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= config.flowmeterCount; i++) {
+                const flow = (Math.random() * 100).toFixed(2);
+                const temp = (20 + Math.random() * 60).toFixed(1);
+                const flowPercent = (flow / 100 * 100).toFixed(0);
+                
+                const card = document.createElement('div');
+                card.className = 'flowmeter-card';
+                card.innerHTML = `
+                    <div class="flowmeter-header">
+                        <span class="flowmeter-name">Débitmètre ${i}</span>
+                        <span class="flowmeter-status"></span>
+                    </div>
+                    <div class="flowmeter-readings">
+                        <div class="reading-item">
+                            <div class="reading-label">💧 Débit</div>
+                            <div class="reading-value">${flow}</div>
+                            <div class="reading-unit">L/min</div>
+                        </div>
+                        <div class="reading-item">
+                            <div class="reading-label">🌡️ Température</div>
+                            <div class="reading-value">${temp}</div>
+                            <div class="reading-unit">°C</div>
+                        </div>
+                    </div>
+                    <div class="flowmeter-bar">
+                        <div class="flowmeter-bar-fill" style="width: ${flowPercent}%"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        // Update Flowmeters
+        function updateFlowmeters() {
+            generateFlowmeters();
+        }
+
+        // Show Dashboard Page
+        function showDashboardPage(page) {
+            // Update tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update pages
+            document.querySelectorAll('.dashboard-page').forEach(p => {
+                p.style.display = 'none';
+            });
+            
+            document.getElementById(page + 'Page').style.display = 'block';
+        }
+
+        // Execute Command
+        function executeCommand(cmd) {
+            const messages = {
+                start: '✅ Acquisition démarrée avec succès',
+                pause: '⏸️ Acquisition mise en pause',
+                stop: '⏹️ Système arrêté',
+                reset: '🔄 ESP32 réinitialisé',
+                calibrate: '🔧 Calibration en cours...',
+                save: '💾 Configuration sauvegardée',
+                testRS485: '📡 Test RS485: Communication OK',
+                export: '📊 Données exportées en CSV',
+                testAlarm: '🔔 Test alarme: Sonnerie activée',
+                scan: '🌡️ Scan capteurs: 10 capteurs détectés',
+                backup: '🔐 Backup configuration réussi',
+                maintenance: '⚠️ Mode maintenance activé',
+                report: '📈 Rapport généré avec succès',
+                diagnostic: '🔍 Diagnostic système: Tout fonctionne',
+                battery: '🔋 Batterie: 85% - Tension: 12.4V',
+                wifi: '📶 Signal WiFi: -45 dBm (Excellent)'
+            };
+            
+            alert(messages[cmd] || '✅ Commande exécutée');
+        }
+
+        // Programming Functions
+        function compileCode() {
+            alert('🔨 Compilation en cours...\n\n✅ Compilation réussie!\nTaille: 245,632 bytes\nMémoire Flash: 45%\nMémoire RAM: 23%');
+        }
+
+        function uploadCode() {
+            alert('📤 Téléversement vers ESP32...\n\n✅ Upload réussi!\nPort: COM3\nVitesse: 921600 bps');
+        }
+
+        function saveCode() {
+            alert('💾 Code sauvegardé localement!');
+        }
+
+        function loadCode() {
+            alert('📂 Chargement du code depuis fichier...');
+        }
+
+        function formatCode() {
+            alert('✨ Code formaté avec succès!');
+        }
+
+        function clearCode() {
+            if (confirm('⚠️ Voulez-vous vraiment effacer tout le code ?')) {
+                document.getElementById('codeEditor').textContent = '// Code effacé\n';
+            }
+        }
+
+        // Generate History Data
+        function generateHistoryData() {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+            
+            const statuses = ['normal', 'warning', 'alert'];
+            const events = [
+                'Fonctionnement normal',
+                'Débit élevé détecté',
+                'Température élevée',
+                'Débit faible',
+                'Communication RS485 OK',
+                'Calibration effectuée',
+                'Alerte seuil dépassé'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - i * 15);
+                
+                const dateStr = now.toLocaleDateString('fr-FR');
+                const timeStr = now.toLocaleTimeString('fr-FR');
+                const flowmeter = Math.floor(Math.random() * 10) + 1;
+                const flow = (Math.random() * 100).toFixed(2);
+                const temp = (20 + Math.random() * 60).toFixed(1);
+                const status = statuses[Math.floor(Math.random() * statuses.length)];
+                const event = events[Math.floor(Math.random() * events.length)];
+                
+                const statusClass = status === 'normal' ? 'status-normal' : 
+                                   status === 'warning' ? 'status-warning' : 'status-alert';
+                const statusText = status === 'normal' ? 'Normal' : 
+                                  status === 'warning' ? 'Avertissement' : 'Alerte';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${dateStr} ${timeStr}</td>
+                    <td>Débitmètre ${flowmeter}</td>
+                    <td>${flow}</td>
+                    <td>${temp}</td>
+                    <td><span class="status-indicator ${statusClass}">${statusText}</span></td>
+                    <td>${event}</td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        // History Functions
+        function applyFilters() {
+            alert('🔍 Filtres appliqués!');
+            generateHistoryData();
+        }
+
+        function exportHistory() {
+            alert('📊 Export CSV en cours...\n\n✅ Fichier exporté: historique_' + new Date().getTime() + '.csv');
+        }
+
+        function clearHistory() {
+            if (confirm('⚠️ Voulez-vous vraiment effacer tout l\'historique ?')) {
+                document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">Aucune donnée disponible</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>
